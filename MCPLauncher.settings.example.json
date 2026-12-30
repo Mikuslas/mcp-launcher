@@ -1,0 +1,29 @@
+{
+  "McpRootPath": "D:\\MCP",
+  "GrokBuildPath": "%LOCALAPPDATA%\\Programs\\cursor\\Cursor.exe",
+  "RunAtStartup": false,
+  "PollIntervalSeconds": 5,
+  "StartTimeoutSeconds": 180,
+  "MinimizeToTray": true,
+  "EdtExePath": "",
+  "Projects": [
+    {
+      "Name": "MyProject",
+      "ProjectFolder": "D:\\EDT\\MyProject\\GIT",
+      "StackFolder": "",
+      "EdtWorkspacePath": "D:\\EDT\\MyProject\\EDT"
+    },
+    {
+      "Name": "ProjectA",
+      "ProjectFolder": "D:\\EDT\\ProjectA\\GIT",
+      "StackFolder": "",
+      "EdtWorkspacePath": "D:\\EDT\\ProjectA\\EDT"
+    },
+    {
+      "Name": "ProjectB",
+      "ProjectFolder": "D:\\EDT\\ProjectB\\GIT",
+      "StackFolder": "",
+      "EdtWorkspacePath": "D:\\EDT\\ProjectB\\EDT"
+    }
+  ]
+}

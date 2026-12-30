@@ -1,0 +1,87 @@
+# Example compose for the comol graph MCP server.
+# The launcher copies this file into the project stack and generates graph\.env beside it.
+# Never put license keys or secrets in this file.
+
+services:
+  neo4j:
+    image: neo4j:latest
+    container_name: neo4j__${PROJECT_SLUG}
+    labels:
+      - mcp.stack=1c
+      - mcp.scope=project
+      - mcp.project=${PROJECT_SLUG}
+      - com.docker.compose.project=mcp-${PROJECT_SLUG}
+    restart: "no"
+    ports:
+      - "127.0.0.1:${NEO4J_HTTP_PORT:-7474}:7474"
+      - "127.0.0.1:${NEO4J_BOLT_PORT:-7687}:7687"
+    volumes:
+      - ${NEO4J_DATA_PATH}:/data
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:?NEO4J_PASSWORD is not set}
+      NEO4J_server_memory_heap_initial__size: ${NEO4J_HEAP_INITIAL_SIZE:-512m}
+      NEO4J_server_memory_heap_max__size: ${NEO4J_HEAP_SIZE:-2g}
+      NEO4J_server_memory_pagecache_size: ${NEO4J_PAGECACHE_SIZE:-1g}
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider localhost:7474 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  mcp-app:
+    image: comol/1c_graph_metadata:${IMAGE_TAG:-latest}
+    container_name: 1c_graph_metadata__${PROJECT_SLUG}
+    labels:
+      - mcp.stack=1c
+      - mcp.scope=project
+      - mcp.project=${PROJECT_SLUG}
+      - com.docker.compose.project=mcp-${PROJECT_SLUG}
+    restart: "no"
+    ports:
+      - "127.0.0.1:${GRAPH_PORT:-8006}:8006"
+    volumes:
+      - ${METADATA_FILES_HOST_PATH}:/app/code:ro
+      - ${EXTENSIONS_HOST_PATH}:/app/extensions:ro
+      - ${GRAPH_STATE_PATH}:/app/data
+    environment:
+      LICENSE_KEY: ${LICENSE_KEY}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: ${NEO4J_USERNAME:-neo4j}
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:?NEO4J_PASSWORD is not set}
+      METADATA_FILES: /app/code
+      CODE_EXPORT_PATH: /app/code
+      PROJECT_NAME: ${PROJECT_NAME}
+      EXTENSION_CATALOG_ENABLED: ${EXTENSION_CATALOG_ENABLED:-true}
+      EXTENSIONS_PATH: /app/extensions
+      EXTENSION_CATALOG_SYNC: ${EXTENSION_CATALOG_SYNC:-true}
+      SOURCE_FORMAT: ${SOURCE_FORMAT:-edt}
+      GRAPH_ONLY: ${GRAPH_ONLY:-true}
+      TEMPLATE_MODE_ENABLED: "true"
+      CALCULATE_BUSINESS_INFO: ${CALCULATE_BUSINESS_INFO:-false}
+      ENABLE_BUSINESS_SEARCH: "false"
+      LOAD_BSL_SIGNATURES: "true"
+      LOAD_FORMS_FROM_XML: "true"
+      LOAD_EVENT_SUBSCRIPTIONS: "true"
+      LOAD_PREDEFINED_VALUES: "true"
+      LOAD_ROLE_RIGHTS: "true"
+      LOAD_HELP_FROM_HTML: "true"
+      MCP_USE_SSE: "false"
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8006
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_API_BASE: ${OPENAI_API_BASE:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_API_BASE: ${EMBEDDING_API_BASE:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8006/healthz', timeout=10).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s

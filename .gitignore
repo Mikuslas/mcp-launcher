@@ -1,0 +1,29 @@
+# Compiled binaries
+*.exe
+*.pdb
+*.dll
+
+# User settings and local catalogs (contain local paths / secrets)
+MCPLauncher.settings.json
+MCPLauncher.catalog.json
+
+# Local env / secrets
+config.env
+.env
+*.env
+
+# Backup copies created by the launcher
+*.bak-*
+
+# Visual Studio / IDE files
+*.suo
+*.user
+*.sln.docstates
+.vs/
+bin/
+obj/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
